@@ -1,0 +1,44 @@
+# في مجلد المشروع، أنشئ ملف .gitignore
+echo "# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+env/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Data files
+data/raw/
+data/processed/
+*.csv
+
+# Model files
+models/*.pkl
+models/*.joblib
+
+# MLflow
+mlruns/
+mlflow.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Test files
+test_*.py
+__pycache__/
+
+# Jupyter Notebooks
+.ipynb_checkpoints/" > .gitignore

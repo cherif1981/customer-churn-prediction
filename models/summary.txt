@@ -1,0 +1,19 @@
+============================================================
+Customer Churn Prediction - Summary
+============================================================
+
+Best Model: Random Forest
+ROC-AUC: 0.9459
+Accuracy: 0.8733
+Precision: 0.6500
+Recall: 0.7712
+F1-Score: 0.7054
+
+Feature Importance:
+  monthly_charges: 0.3505
+  tenure: 0.2791
+  support_calls: 0.1888
+  total_charges: 0.0735
+  age: 0.0555
+  num_services: 0.0285
+  payment_delay: 0.0241
