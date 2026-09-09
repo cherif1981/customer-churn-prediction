@@ -1,32 +1,44 @@
-cat > README.md << EOF
 # Customer Churn Prediction
 
-## 📊 Project Overview
-A comprehensive machine learning project for predicting customer churn.
+End-to-End Machine Learning System for Customer Churn Prediction
 
-## 🏗️ Project Structure
-\`\`\`
-customer-churn-prediction/
-├── data/              # Data files
-├── notebooks/         # Jupyter notebooks
-├── src/              # Source code
-├── tests/            # Unit tests
-├── models/           # Saved models
-├── docker/           # Docker files
-└── config/           # Configuration files
-\`\`\`
+## Problem
 
-## 🚀 Quick Start
-1. Install dependencies: \`pip install -r requirements.txt\`
-2. Run training: \`python src/model_trainer.py\`
-3. Start API: \`uvicorn src.api:app --reload\`
+## Dataset
 
-## 📈 Model Performance
-Coming soon...
+## Business Objective
 
-## 🐳 Docker
-Build and run with Docker:
-\`\`\`
-docker-compose up -d
-\`\`\`
-EOF
+## Architecture
+
+## Data Pipeline
+
+## Feature Engineering
+
+## Models
+
+- Logistic Regression
+- Random Forest
+- XGBoost
+
+## Model Comparison
+
+| Model | Precision | Recall | F1 | ROC-AUC |
+|------|-----------|--------|----|---------|
+
+## Explainability
+
+SHAP
+
+## API
+
+POST /predict
+
+## Docker
+
+## Testing
+
+## CI/CD
+
+## Deployment
+
+## Future Improvements
