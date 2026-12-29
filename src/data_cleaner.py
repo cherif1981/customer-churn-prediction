@@ -20,14 +20,16 @@ class DataCleaner:
         self.numeric_cols = []
         self.categorical_cols = []
         
-    def identify_column_types(self, df: pd.DataFrame) -> Tuple[List[str], List[str]]:
+    def identify_column_types(self, df: pd.DataFrame, target_col: str = 'churn') -> Tuple[List[str], List[str]]:
         """Identify numeric and categorical columns"""
         self.numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
-        self.categorical_cols = df.select_dtypes(include=['object']).columns.tolist()
+        self.categorical_cols = df.select_dtypes(include=['object', 'string']).columns.tolist()
         
         # Remove customer_id from numeric if exists
         if 'customer_id' in self.numeric_cols:
             self.numeric_cols.remove('customer_id')
+        if target_col in self.numeric_cols:
+            self.numeric_cols.remove(target_col)
             
         logger.info(f"📊 Numeric columns: {len(self.numeric_cols)}")
         logger.info(f"📊 Categorical columns: {len(self.categorical_cols)}")
@@ -51,16 +53,20 @@ class DataCleaner:
                     elif strategy == 'mean':
                         fill_value = df_clean[col].mean()
                     else:
-                        fill_value = df_clean[col].mode()[0]
+                        mode_values = df_clean[col].mode()
+                        fill_value = mode_values.iloc[0] if not mode_values.empty else 0
+                    if pd.isna(fill_value):
+                        fill_value = 0
                     
-                    df_clean[col].fillna(fill_value, inplace=True)
+                    df_clean[col] = df_clean[col].fillna(fill_value)
                     logger.info(f"  Filled {col} with {strategy}: {fill_value:.2f}")
             
             # Categorical columns: fill with mode
             for col in self.categorical_cols:
                 if col in df_clean.columns and df_clean[col].isnull().sum() > 0:
-                    mode_val = df_clean[col].mode()[0]
-                    df_clean[col].fillna(mode_val, inplace=True)
+                    mode_values = df_clean[col].mode()
+                    mode_val = mode_values.iloc[0] if not mode_values.empty else "Unknown"
+                    df_clean[col] = df_clean[col].fillna(mode_val)
                     logger.info(f"  Filled {col} with mode: {mode_val}")
         
         return df_clean
@@ -88,8 +94,11 @@ class DataCleaner:
             from scipy import stats
             for col in self.numeric_cols:
                 if col in df_clean.columns:
-                    z_scores = np.abs(stats.zscore(df_clean[col].dropna()))
-                    outliers = (z_scores > threshold).sum()
+                    values = df_clean[col].dropna()
+                    if values.empty:
+                        continue
+                    z_scores = np.abs(stats.zscore(values))
+                    outliers = int((z_scores > threshold).sum())
                     if outliers > 0:
                         # Winsorize outliers
                         df_clean[col] = df_clean[col].clip(lower=df_clean[col].quantile(0.01),
@@ -137,7 +146,7 @@ class DataCleaner:
         logger.info("🔄 Starting data cleaning pipeline...")
         
         # Identify column types
-        self.identify_column_types(df)
+        self.identify_column_types(df, target_col)
         
         # Handle missing values
         df = self.handle_missing_values(df)
