@@ -6,21 +6,22 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import joblib
 import numpy as np
-import os
-from typing import Dict, List
+from pathlib import Path
+from typing import Dict
 
 app = FastAPI(title="Customer Churn Prediction API")
 
-# Load model and artifacts
+# Load model artifacts relative to the package so the API works from any cwd.
+MODEL_DIR = Path(__file__).resolve().parent.parent / "models"
 try:
-    model = joblib.load('models/best_model.pkl')
-    feature_names = joblib.load('models/feature_names.pkl')
-    scaler = joblib.load('models/scaler.pkl')
-    print("✅ Model loaded successfully")
-except:
+    model = joblib.load(MODEL_DIR / "best_model.pkl")
+    feature_names = joblib.load(MODEL_DIR / "feature_names.pkl")
+    scaler = joblib.load(MODEL_DIR / "scaler.pkl")
+except (FileNotFoundError, OSError, EOFError):
     model = None
     feature_names = []
-    print("❌ Model not found. Run main_final.py first.")
+    scaler = None
+    print("❌ Model not found. Run main.py first.")
 
 class PredictionRequest(BaseModel):
     features: Dict[str, float]
@@ -46,10 +47,17 @@ async def get_features():
 async def predict(request: PredictionRequest):
     if model is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
-    
+
+    missing = [name for name in feature_names if name not in request.features]
+    if missing:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Missing required features: {', '.join(missing)}",
+        )
+
     try:
         # Prepare features in correct order
-        feature_values = [request.features.get(f, 0) for f in feature_names]
+        feature_values = [float(request.features[f]) for f in feature_names]
         feature_array = np.array(feature_values).reshape(1, -1)
         
         # Scale features

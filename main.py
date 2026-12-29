@@ -12,6 +12,7 @@ from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_sc
 import joblib
 import os
 import warnings
+from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings('ignore')
 
 print("="*60)
@@ -65,6 +66,11 @@ X_train, X_test, y_train, y_test = train_test_split(
 )
 print(f"✅ Train: {len(X_train)}, Test: {len(X_test)}")
 
+# Scale the same features used for both training and prediction.
+scaler = StandardScaler()
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+
 # 4. Train models
 print("\n🤖 Training models...")
 
@@ -77,7 +83,7 @@ rf_model = RandomForestClassifier(
     max_depth=10,
     min_samples_split=5
 )
-rf_model.fit(X_train, y_train)
+rf_model.fit(X_train_scaled, y_train)
 
 # نموذج 2: Logistic Regression
 print("  Training Logistic Regression...")
@@ -86,14 +92,14 @@ lr_model = LogisticRegression(
     max_iter=1000,
     C=1.0
 )
-lr_model.fit(X_train, y_train)
+lr_model.fit(X_train_scaled, y_train)
 
 # اختيار أفضل نموذج
-rf_pred = rf_model.predict(X_test)
-rf_auc = roc_auc_score(y_test, rf_model.predict_proba(X_test)[:, 1])
+rf_pred = rf_model.predict(X_test_scaled)
+rf_auc = roc_auc_score(y_test, rf_model.predict_proba(X_test_scaled)[:, 1])
 
-lr_pred = lr_model.predict(X_test)
-lr_auc = roc_auc_score(y_test, lr_model.predict_proba(X_test)[:, 1])
+lr_pred = lr_model.predict(X_test_scaled)
+lr_auc = roc_auc_score(y_test, lr_model.predict_proba(X_test_scaled)[:, 1])
 
 if rf_auc > lr_auc:
     best_model = rf_model
@@ -108,8 +114,8 @@ print(f"✅ Best model: {best_name} (AUC: {best_auc:.4f})")
 
 # 5. Evaluate best model
 print("\n📈 Evaluating best model...")
-y_pred = best_model.predict(X_test)
-y_pred_proba = best_model.predict_proba(X_test)[:, 1]
+y_pred = best_model.predict(X_test_scaled)
+y_pred_proba = best_model.predict_proba(X_test_scaled)[:, 1]
 
 metrics = {
     'accuracy': accuracy_score(y_test, y_pred),
@@ -141,10 +147,7 @@ joblib.dump(best_model, 'models/best_model.pkl')
 joblib.dump(X.columns.tolist(), 'models/feature_names.pkl')
 joblib.dump(metrics, 'models/metrics.pkl')
 
-# Save scaler (dummy for compatibility)
-from sklearn.preprocessing import StandardScaler
-scaler = StandardScaler()
-scaler.fit(X_train)
+# Save the scaler used during model training
 joblib.dump(scaler, 'models/scaler.pkl')
 
 print("✅ Model saved to models/best_model.pkl")
@@ -153,7 +156,7 @@ print("✅ Metrics saved to models/metrics.pkl")
 
 # 8. Test prediction
 print("\n🔮 Testing prediction...")
-sample = X.iloc[0].values.reshape(1, -1)
+sample = scaler.transform(X.iloc[0].values.reshape(1, -1))
 pred = best_model.predict(sample)[0]
 prob = best_model.predict_proba(sample)[0][1]
 print(f"📋 Sample prediction: {'Churn' if pred == 1 else 'No Churn'}")

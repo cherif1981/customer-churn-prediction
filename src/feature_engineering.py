@@ -29,6 +29,7 @@ class FeatureEngineer:
         if 'monthly_charges' in df.columns and 'tenure' in df.columns:
             df_fe['charges_per_month_tenure'] = df['monthly_charges'] / (df['tenure'] + 1)
             self.created_features.append('charges_per_month_tenure')
+        if 'total_charges' in df.columns and 'tenure' in df.columns:
             df_fe['total_charges_per_month'] = df['total_charges'] / (df['tenure'] + 1)
             self.created_features.append('total_charges_per_month')
         
@@ -160,7 +161,7 @@ class FeatureEngineer:
             
             if to_drop:
                 logger.info(f"  Dropping {len(to_drop)} highly correlated features")
-                X.drop(to_drop, axis=1, inplace=True)
+                X = X.drop(columns=to_drop)
                 self.created_features = [f for f in self.created_features if f not in to_drop]
         
         # Combine back

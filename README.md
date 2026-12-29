@@ -1,6 +1,20 @@
 # Customer Churn Prediction
 
-End-to-End Machine Learning System for Customer Churn Prediction
+End-to-end machine learning system for customer churn prediction.
+
+## Quick Start
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python main.py
+uvicorn src.api:app --reload
+```
+
+The training pipeline creates a synthetic dataset, trains Logistic Regression and
+Random Forest models, selects the model with the highest ROC-AUC, and saves the
+artifacts under `models/`.
 
 ## Problem
 

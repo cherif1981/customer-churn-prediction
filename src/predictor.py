@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import joblib
 import logging
+from pathlib import Path
 from typing import Dict, List, Union
 
 logging.basicConfig(level=logging.INFO)
@@ -14,8 +15,10 @@ logger = logging.getLogger(__name__)
 class Predictor:
     """Handles predictions with the trained model"""
     
-    def __init__(self, model_path: str = 'models/best_model.pkl'):
-        self.model_path = model_path
+    def __init__(self, model_path: str = None):
+        project_dir = Path(__file__).resolve().parent.parent
+        self.model_path = Path(model_path) if model_path else project_dir / "models" / "best_model.pkl"
+        self.model_dir = self.model_path.parent
         self.model = None
         self.scaler = None
         self.feature_names = None
@@ -25,8 +28,8 @@ class Predictor:
         """Load the trained model and artifacts"""
         try:
             self.model = joblib.load(self.model_path)
-            self.scaler = joblib.load('models/scaler.pkl')
-            self.feature_names = joblib.load('models/feature_names.pkl')
+            self.scaler = joblib.load(self.model_dir / "scaler.pkl")
+            self.feature_names = joblib.load(self.model_dir / "feature_names.pkl")
             logger.info(f"✅ Model loaded successfully from {self.model_path}")
             return True
         except Exception as e:
